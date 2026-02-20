@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Dab Temperature</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #FFFFFF;
+  color: #1B3A2F;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dab-temp-finder {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.dtf-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.dtf-badge {
+  display: inline-block;
+  background: #F2F5F3;
+  color: #1B3A2F;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.dtf-title {
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 700;
+  color: #1B3A2F;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+.dtf-subtitle {
+  font-size: 15px;
+  color: #6B7D74;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Progress */
+.dtf-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.dtf-progress-dot {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #E8ECE9;
+  transition: background 0.4s ease;
+}
+
+.dtf-progress-dot.active {
+  background: #1B3A2F;
+}
+
+/* Steps */
+.dtf-step {
+  display: none;
+  animation: dtfFadeIn 0.35s ease;
+}
+
+.dtf-step.active {
+  display: block;
+}
+
+@keyframes dtfFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dtf-question {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1B3A2F;
+  margin: 0 0 16px;
+}
+
+/* Option Cards */
+.dtf-options {
+  display: grid;
+  gap: 10px;
+}
+
+.dtf-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 2px solid #E8ECE9;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #FFFFFF;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.dtf-option:hover {
+  border-color: #1B3A2F;
+  background: #F8FAF9;
+}
+
+.dtf-option.selected {
+  border-color: #1B3A2F;
+  background: #F2F5F3;
+}
+
+.dtf-option-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.dtf-option-text {
+  flex: 1;
+}
+
+.dtf-option-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1B3A2F;
+  margin: 0 0 2px;
+}
+
+.dtf-option-desc {
+  font-size: 13px;
+  color: #6B7D74;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dtf-option-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #D0D5D2;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.dtf-option.selected .dtf-option-check {
+  border-color: #1B3A2F;
+  background: #1B3A2F;
+}
+
+.dtf-option.selected .dtf-option-check::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* Result */
+.dtf-result {
+  display: none;
+  text-align: center;
+  animation: dtfFadeIn 0.5s ease;
+}
+
+.dtf-result.active {
+  display: block;
+}
+
+.dtf-result-card {
+  background: linear-gradient(145deg, #1B3A2F 0%, #2A5A47 100%);
+  border-radius: 16px;
+  padding: 36px 28px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.dtf-result-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+.dtf-result-card::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -30px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+}
+
+.dtf-result-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin: 0 0 12px;
+}
+
+.dtf-result-temp {
+  font-size: clamp(48px, 10vw, 64px);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px;
+  line-height: 1;
+}
+
+.dtf-result-range {
+  font-size: 16px;
+  color: rgba(255,255,255,0.65);
+  margin: 0 0 20px;
+}
+
+.dtf-result-tags {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.dtf-result-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.12);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+.dtf-result-note {
+  font-size: 14px;
+  color: #6B7D74;
+  line-height: 1.6;
+  margin: 0 0 24px;
+  padding: 0 8px;
+}
+
+.dtf-result-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1B3A2F;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px 28px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.dtf-result-cta:hover {
+  background: #2A5A47;
+  transform: translateY(-1px);
+}
+
+.dtf-result-cta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dtf-restart {
+  display: inline-block;
+  font-size: 13px;
+  color: #6B7D74;
+  cursor: pointer;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: color 0.2s ease;
+}
+
+.dtf-restart:hover {
+  color: #1B3A2F;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .dab-temp-finder {
+    padding: 24px 16px;
+  }
+  .dtf-option {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .dtf-option-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+  .dtf-result-card {
+    padding: 28px 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="dab-temp-finder" id="dabTempFinder">
+
+  <div class="dtf-header">
+    <div class="dtf-badge">Interactive Tool</div>
+    <h2 class="dtf-title">Find Your Dab Temperature</h2>
+    <p class="dtf-subtitle">Two quick picks. One perfect temp range.</p>
+  </div>
+
+  <div class="dtf-progress">
+    <div class="dtf-progress-dot active" id="dot1"></div>
+    <div class="dtf-progress-dot" id="dot2"></div>
+    <div class="dtf-progress-dot" id="dot3"></div>
+  </div>
+
+  <!-- Step 1: Concentrate Type -->
+  <div class="dtf-step active" id="step1">
+    <p class="dtf-question">What are you loading?</p>
+    <div class="dtf-options">
+      <div class="dtf-option" onclick="selectConcentrate(this, 'hash')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#EDE7F6;">🫧</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Water Hash</p>
+          <p class="dtf-option-desc">Delicate, full-melt goodness</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+      <div class="dtf-option" onclick="selectConcentrate(this, 'rosin')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#E8F5E9;">🍯</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Live Rosin or Badder</p>
+          <p class="dtf-option-desc">Terpene-rich, smooth consistency</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+      <div class="dtf-option" onclick="selectConcentrate(this, 'shatter')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#FFF3E0;">🪟</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Shatter or Wax</p>
+          <p class="dtf-option-desc">Stable, glassy concentrate</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+      <div class="dtf-option" onclick="selectConcentrate(this, 'diamonds')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#E3F2FD;">💎</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">THCa Diamonds</p>
+          <p class="dtf-option-desc">Pure crystalline, maximum potency</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Priority -->
+  <div class="dtf-step" id="step2">
+    <p class="dtf-question">What matters most to you?</p>
+    <div class="dtf-options">
+      <div class="dtf-option" onclick="selectPriority(this, 'flavor')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#FCE4EC;">👅</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Maximum Flavor</p>
+          <p class="dtf-option-desc">I want to taste every terpene</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+      <div class="dtf-option" onclick="selectPriority(this, 'balanced')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#E8F5E9;">⚖️</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Balanced</p>
+          <p class="dtf-option-desc">Best of both worlds</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+      <div class="dtf-option" onclick="selectPriority(this, 'clouds')" role="button" tabindex="0">
+        <div class="dtf-option-icon" style="background:#ECEFF1;">☁️</div>
+        <div class="dtf-option-text">
+          <p class="dtf-option-label">Bigger Clouds</p>
+          <p class="dtf-option-desc">Thick vapor, full extraction</p>
+        </div>
+        <div class="dtf-option-check"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="dtf-result" id="result">
+    <div class="dtf-result-card">
+      <p class="dtf-result-eyebrow">Your Sweet Spot</p>
+      <p class="dtf-result-temp" id="resultTemp"></p>
+      <p class="dtf-result-range" id="resultRange"></p>
+      <div class="dtf-result-tags" id="resultTags"></div>
+    </div>
+    <p class="dtf-result-note" id="resultNote"></p>
+    <a class="dtf-result-cta" href="https://mood.com/shop/product-category/concentrates" target="_blank" rel="noopener">
+      Browse Mood Concentrates
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </a>
+    <br>
+    <button class="dtf-restart" onclick="restart()">Start over</button>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var concentrate = null;
+  var priority = null;
+
+  var data = {
+    hash: {
+      flavor:   { lo: 340, hi: 380, mid: 360 },
+      balanced: { lo: 360, hi: 400, mid: 380 },
+      clouds:   { lo: 390, hi: 420, mid: 405 }
+    },
+    rosin: {
+      flavor:   { lo: 370, hi: 420, mid: 395 },
+      balanced: { lo: 400, hi: 450, mid: 425 },
+      clouds:   { lo: 440, hi: 480, mid: 460 }
+    },
+    shatter: {
+      flavor:   { lo: 480, hi: 520, mid: 500 },
+      balanced: { lo: 500, hi: 550, mid: 525 },
+      clouds:   { lo: 540, hi: 580, mid: 560 }
+    },
+    diamonds: {
+      flavor:   { lo: 510, hi: 560, mid: 535 },
+      balanced: { lo: 540, hi: 590, mid: 565 },
+      clouds:   { lo: 580, hi: 620, mid: 600 }
+    }
+  };
+
+  var labels = {
+    hash: 'Water Hash',
+    rosin: 'Live Rosin / Badder',
+    shatter: 'Shatter / Wax',
+    diamonds: 'THCa Diamonds'
+  };
+
+  var tips = {
+    hash: {
+      flavor: 'Water hash is the most delicate concentrate. At this range, every terpene comes through clean.',
+      balanced: 'A solid middle ground that preserves the full-melt character while getting efficient extraction.',
+      clouds: 'Pushing the upper limit for hash. You will get more vapor, but the most delicate terpenes start to fade.'
+    },
+    rosin: {
+      flavor: 'Live rosin and badder shine at lower temps. This is where you taste what you paid for.',
+      balanced: 'The sweet spot most experienced dabbers land on for rosin. Full flavor with satisfying vapor.',
+      clouds: 'More vapor from your rosin, though some of the subtler terpene notes will trade off for density.'
+    },
+    shatter: {
+      flavor: 'Shatter needs more heat to melt, but this range keeps the flavor profile intact.',
+      balanced: 'Right where shatter performs best. The stable structure melts fully without wasting material.',
+      clouds: 'Full extraction from shatter at this range. Expect thick vapor and complete vaporization.'
+    },
+    diamonds: {
+      flavor: 'Diamonds need real heat to vaporize, but this range preserves any terp sauce in the mix.',
+      balanced: 'The go-to range for THCa diamonds. Crystalline structure gets full energy without over-extraction.',
+      clouds: 'Maximum vapor from diamonds. Pure crystalline material handles these temps well.'
+    }
+  };
+
+  window.selectConcentrate = function(el, type) {
+    concentrate = type;
+    var opts = el.parentNode.querySelectorAll('.dtf-option');
+    for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+    el.classList.add('selected');
+    setTimeout(function() {
+      document.getElementById('step1').classList.remove('active');
+      document.getElementById('step2').classList.add('active');
+      document.getElementById('dot2').classList.add('active');
+    }, 300);
+  };
+
+  window.selectPriority = function(el, type) {
+    priority = type;
+    var opts = el.parentNode.querySelectorAll('.dtf-option');
+    for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+    el.classList.add('selected');
+    setTimeout(function() { showResult(); }, 300);
+  };
+
+  function showResult() {
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('dot3').classList.add('active');
+
+    var r = data[concentrate][priority];
+    document.getElementById('resultTemp').textContent = r.mid + '\u00B0F';
+    document.getElementById('resultRange').textContent = 'Recommended range: ' + r.lo + '\u2013' + r.hi + '\u00B0F';
+    document.getElementById('resultNote').textContent = tips[concentrate][priority];
+
+    var tagsHTML = '<span class="dtf-result-tag">' + labels[concentrate] + '</span>';
+    var priLabels = { flavor: 'Flavor First', balanced: 'Balanced', clouds: 'Cloud Chaser' };
+    tagsHTML += '<span class="dtf-result-tag">' + priLabels[priority] + '</span>';
+    document.getElementById('resultTags').innerHTML = tagsHTML;
+
+    document.getElementById('result').classList.add('active');
+  }
+
+  window.restart = function() {
+    concentrate = null;
+    priority = null;
+    document.getElementById('result').classList.remove('active');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('dot2').classList.remove('active');
+    document.getElementById('dot3').classList.remove('active');
+
+    var opts = document.querySelectorAll('.dtf-option');
+    for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+
+    document.getElementById('step1').classList.add('active');
+  };
+})();
+</script>
+
+</body>
+</html>
